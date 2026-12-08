@@ -46,3 +46,5 @@ sprints/**/RECONCILE-REPORT.md
 
 # Supabase CLI local link artifact
 supabase/.temp/
+
+*.exe
