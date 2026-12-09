@@ -60,14 +60,14 @@ export async function listPublicCoaches(): Promise<PublicCoach[]> {
       .in("id", eligibleIds),
     supabase
       .from("coach_applications")
-      .select("user_id, specialties, location, years_teaching, why_mathpivot")
+      .select("user_id, specialties, location, years_teaching")
       .in("user_id", eligibleIds),
   ]);
 
   const appsByUser = new Map((apps ?? []).map((a) => [a.user_id as string, a]));
 
   return eligibleIds
-    .map((id) => {
+    .map((id): PublicCoach | null => {
       const p = profiles?.find((pp) => pp.id === id);
       if (!p || !p.full_name) return null;
       const a = appsByUser.get(id);
@@ -81,7 +81,8 @@ export async function listPublicCoaches(): Promise<PublicCoach[]> {
         ),
         location: (a?.location as string | null) ?? null,
         years_teaching: (a?.years_teaching as number | null) ?? null,
-        bio: (a?.why_mathpivot as string | null) ?? null,
+        // Application essays are private; a public bio needs an admin-reviewed source.
+        bio: null,
       } satisfies PublicCoach;
     })
     .filter((c): c is PublicCoach => c !== null)
